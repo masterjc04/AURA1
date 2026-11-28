@@ -386,6 +386,67 @@ const Player = React.forwardRef(({ token }, ref) => {
 			.catch((error) => setMessage(`ERROR: ${error}`));
 	};
 
+	// Show the current song (title, artist, cover) in the phone's notification / lock screen,
+	// and let its buttons control playback.
+	const controlsRef = useRef({});
+	controlsRef.current = { togglePlay, skipNext, skipPrev, seekPlayback, playbackState };
+	useEffect(() => {
+		if (!("mediaSession" in navigator)) return;
+		const ms = navigator.mediaSession;
+		const call = (name, ...args) => () => controlsRef.current[name] && controlsRef.current[name](...args);
+		const handlers = {
+			play: () => { if (!controlsRef.current.playbackState.play) controlsRef.current.togglePlay(); },
+			pause: () => { if (controlsRef.current.playbackState.play) controlsRef.current.togglePlay(); },
+			nexttrack: call("skipNext"),
+			previoustrack: call("skipPrev"),
+			seekto: (d) => {
+				const total = controlsRef.current.playbackState.total_time;
+				if (total && d && d.seekTime != null) controlsRef.current.seekPlayback((d.seekTime * 1000) / total);
+			},
+		};
+		Object.entries(handlers).forEach(([action, fn]) => {
+			try { ms.setActionHandler(action, fn); } catch (e) {}
+		});
+		return () => Object.keys(handlers).forEach((action) => { try { ms.setActionHandler(action, null); } catch (e) {} });
+	}, []);
+
+	useEffect(() => {
+		if (!("mediaSession" in navigator) || typeof window.MediaMetadata === "undefined") return;
+		const ms = navigator.mediaSession;
+		if (!playInfo || !playInfo.name) {
+			ms.metadata = null;
+			return;
+		}
+		const images = (playInfo.album && playInfo.album.images) || [];
+		ms.metadata = new window.MediaMetadata({
+			title: playInfo.name,
+			artist: (playInfo.artists || []).map((a) => a.name).join(", "),
+			album: (playInfo.album && playInfo.album.name) || "",
+			artwork: images.map((img) => ({
+				src: img.url,
+				sizes: img.width ? `${img.width}x${img.height}` : "300x300",
+				type: "image/jpeg",
+			})),
+		});
+	}, [playInfo]);
+
+	useEffect(() => {
+		if (!("mediaSession" in navigator)) return;
+		const ms = navigator.mediaSession;
+		ms.playbackState = playbackState.play ? "playing" : "paused";
+		try {
+			if (playbackState.total_time && ms.setPositionState) {
+				ms.setPositionState({
+					duration: playbackState.total_time / 1000,
+					playbackRate: 1,
+					position: Math.min(playbackState.progress, playbackState.total_time) / 1000,
+				});
+			}
+		} catch (e) {}
+	// only when play state or track changes (not every half second)
+	// eslint-disable-next-line
+	}, [playbackState.play, playbackState.total_time, playInfo.id]);
+
 	if (isMobile) {
 		return (
 			<>

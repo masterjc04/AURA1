@@ -2130,3 +2130,19 @@ button, a, .chip, .quickTile, .libRow, .catTile, .PlayCard, .miniPlayer{ touch-a
     .header-bar{ justify-content: space-between; }
     .header-bar .mAvatar{ margin-left: auto; }
 }
+
+/* ===== full player layout polish ===== */
+@media (max-width: 767px){
+    .fullPlayer{ padding: calc(8px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom)); }
+    .fpTop{ display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; min-height: 52px; }
+    .fpTop .fpIcon{ width: 44px; height: 44px; }
+    .fpFrom{ padding: 0 4px; }
+    .fpCover{ flex: 1 1 auto; min-height: 0; margin: 20px 0 28px; display: flex; align-items: center; justify-content: center; }
+    .fpCover img{ width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1; object-fit: cover; }
+    .fpInfo{ flex: none; }
+    .fpTitle{ font-size: 22px; line-height: 28px; }
+    .fpArtists{ margin-top: 2px; }
+    .fpProgress{ flex: none; margin-top: 18px; }
+    .fpControls{ flex: none; margin-top: 10px; }
+    .fpBottom{ flex: none; margin-top: 14px; }
+}

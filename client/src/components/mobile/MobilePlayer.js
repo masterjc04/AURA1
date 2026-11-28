@@ -92,7 +92,9 @@ export default function MobilePlayer({
                     onTouchStart={fullTouchStart} onTouchMove={fullTouchMove} onTouchEnd={fullTouchEnd}
                 >
                     <div className="fpTop">
-                        <button className="fpIcon no-outline" onClick={closeFull} aria-label="Close">⌄</button>
+                        <button className="fpIcon no-outline" onClick={closeFull} aria-label="Close">
+                            <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 9l7 7 7-7" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                        </button>
                         <div className="fpFrom">
                             <small>Playing from album</small>
                             <b>{album.name}</b>
@@ -133,7 +135,9 @@ export default function MobilePlayer({
                             const url = `https://open.spotify.com/track/${id}`
                             if (navigator.share) navigator.share({ title: name, url }).catch(() => {})
                             else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => setMessage('Link copied'))
-                        }}>⇪</button>
+                        }}>
+                            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                        </button>
                     </div>
                 </div>
             )}

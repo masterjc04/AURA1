@@ -1,5 +1,5 @@
 import React, {useContext} from 'react'
-import {Switch, Route, Redirect} from 'react-router-dom'
+import {Switch, Route, Redirect, useLocation} from 'react-router-dom'
 
 import HomePage from '../pages-components/HomePage'
 import SearchPage from '../pages-components/SearchPage'
@@ -22,10 +22,14 @@ import MobileLibrary from '../mobile/MobileLibrary'
 export default function PageContent({query, setQuery, playlists, refreshPlaylist, message, status}) {
     const loggedIn = useContext(LoginContext)
     const isMobile = useIsMobile()
+    const location = useLocation()
+    // Re-run the enter animation only when the section changes (not on every search keystroke)
+    const pageKey = location.pathname.split('/').slice(0, 3).join('/')
 
     return (
         <>
-        <Switch>
+        <div className="pageEnter" key={pageKey}>
+        <Switch location={location}>
             <Route exact path='/'>
                 {isMobile ? <MobileHome /> : <HomePage />}
             </Route>
@@ -57,6 +61,7 @@ export default function PageContent({query, setQuery, playlists, refreshPlaylist
                 {loggedIn ? <LikePage />:<Redirect to='/'/>}
             </Route>
         </Switch>
+        </div>
         <div className={`status-bar-wrapper ${status? 'active':''}`}>
             <div className={`status-bar ${status? 'active':''}`}>{message}</div>
         </div>

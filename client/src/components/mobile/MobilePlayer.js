@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MessageContext, TokenContext } from '../../utilities/context'
 import { isSaved, setSaved } from '../../utilities/library'
@@ -18,6 +18,16 @@ export default function MobilePlayer({
     const token = useContext(TokenContext)
     const setMessage = useContext(MessageContext)
     const [expanded, setExpanded] = useState(false)
+    const [closingFull, setClosingFull] = useState(false)
+    const [drag, setDrag] = useState(0)
+    const dragStart = useRef(null)
+    const closeFull = () => {
+        setClosingFull(true)
+        setTimeout(() => { setExpanded(false); setClosingFull(false); setDrag(0) }, 260)
+    }
+    const fullTouchStart = (e) => { if (e.target.closest('.progress-wrapper, .fpControls')) return; dragStart.current = e.touches[0].clientY }
+    const fullTouchMove = (e) => { if (dragStart.current != null) setDrag(Math.max(0, e.touches[0].clientY - dragStart.current)) }
+    const fullTouchEnd = () => { if (dragStart.current == null) return; dragStart.current = null; if (drag > 120) closeFull(); else setDrag(0) }
     const [liked, setLiked] = useState(false)
     const [color, setColor] = useState('#3b2a6b')
 
@@ -61,9 +71,9 @@ export default function MobilePlayer({
     return (
         <>
             <div className="miniPlayer" style={{ backgroundColor: color }} onClick={() => setExpanded(true)}>
-                <div className="miniCover">{smallCover && <img src={smallCover} alt="" />}</div>
+                <div className="miniCover">{smallCover && <img key={smallCover} src={smallCover} alt="" />}</div>
                 <div className="miniText">
-                    <div className="miniTitle">{name}</div>
+                    <div className="miniTitle" key={id}>{name}</div>
                     <div className="miniSub">{artistNames}</div>
                 </div>
                 <button className="miniBtn no-outline" onClick={stop(() => setConnectTip(!connectTip))} aria-label="Devices"><Icon name="Speaker" /></button>
@@ -76,22 +86,26 @@ export default function MobilePlayer({
             {connectTip && <div className="mDevices"><ConnectDevices token={token} closeTip={() => setConnectTip(false)} /></div>}
 
             {expanded && (
-                <div className="fullPlayer" style={{ background: `linear-gradient(180deg, ${color} 0%, #0b0a12 85%)` }}>
+                <div
+                    className={`fullPlayer ${closingFull ? 'closing' : ''} ${drag ? 'dragging' : ''}`}
+                    style={{ background: `linear-gradient(180deg, ${color} 0%, #0b0a12 85%)`, ...(drag ? { transform: `translate3d(0, ${drag}px, 0)` } : {}) }}
+                    onTouchStart={fullTouchStart} onTouchMove={fullTouchMove} onTouchEnd={fullTouchEnd}
+                >
                     <div className="fpTop">
-                        <button className="fpIcon no-outline" onClick={() => setExpanded(false)} aria-label="Close">⌄</button>
+                        <button className="fpIcon no-outline" onClick={closeFull} aria-label="Close">⌄</button>
                         <div className="fpFrom">
                             <small>Playing from album</small>
                             <b>{album.name}</b>
                         </div>
                         <span className="fpIcon" />
                     </div>
-                    <div className="fpCover">{cover && <img src={cover} alt="" />}</div>
+                    <div className={`fpCover ${playbackState.play ? 'playing' : 'paused'}`}>{cover && <img key={cover} src={cover} alt="" />}</div>
                     <div className="fpInfo">
                         <div className="fpText">
-                            <Link to={`/album/${album.id}?highlight=${id}`} className="fpTitle" onClick={() => setExpanded(false)}>{name}</Link>
+                            <Link to={`/album/${album.id}?highlight=${id}`} className="fpTitle" onClick={closeFull}>{name}</Link>
                             <div className="fpArtists">
                                 {artists.map((a, i) => (
-                                    <Link key={a.id || i} to={`/artist/${a.id}`} onClick={() => setExpanded(false)}>{a.name}{i < artists.length - 1 ? ', ' : ''}</Link>
+                                    <Link key={a.id || i} to={`/artist/${a.id}`} onClick={closeFull}>{a.name}{i < artists.length - 1 ? ', ' : ''}</Link>
                                 ))}
                             </div>
                         </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {Route, useLocation} from 'react-router-dom'
 import useIsMobile from '../../utilities/hooks/useIsMobile'
 
@@ -21,10 +21,12 @@ function Featured (props){
     }
     const isMobile = useIsMobile()
     const {pathname} = useLocation()
+    const scrollRef = useRef(null)
+    useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0 }, [pathname])
     const phoneOwnHeader = isMobile && (pathname === '/' || pathname.startsWith('/search') || pathname.startsWith('/collection'))
 
     return (
-        <div className='featured'>
+        <div className='featured' ref={scrollRef}>
             {!phoneOwnHeader && <Headerbar>
                 <HistoryNav />
 

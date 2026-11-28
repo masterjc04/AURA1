@@ -14,6 +14,11 @@ ReactDOM.render(
   document.getElementById('root')
 );
 
+// Fade pictures in once they have loaded
+document.addEventListener('load', (e) => {
+  if (e.target && e.target.tagName === 'IMG') e.target.classList.add('loaded')
+}, true)
+
 // Let the browser install AURA as an app
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

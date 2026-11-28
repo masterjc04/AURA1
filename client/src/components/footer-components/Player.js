@@ -23,6 +23,8 @@ import MobilePlayer from "../mobile/MobilePlayer";
 const Player = React.forwardRef(({ token }, ref) => {
 	const setMessage = useContext(MessageContext);
 	const isMobile = useIsMobile();
+	const isMobileRef = useRef(isMobile);
+	isMobileRef.current = isMobile;
 	const [playbackState, setPlaybackState] = useState({
 		play: false,
 		shuffle: false,
@@ -51,7 +53,19 @@ const Player = React.forwardRef(({ token }, ref) => {
 
 		window.onSpotifyWebPlaybackSDKReady = () => playerInit();
 
+		// Refresh when playback starts elsewhere, or when you come back from the Spotify app
+		const refresh = () => apiUpdate();
+		const onVisible = () => { if (document.visibilityState === "visible") apiUpdate(); };
+		window.addEventListener("aura-playback-changed", refresh);
+		window.addEventListener("focus", refresh);
+		document.addEventListener("visibilitychange", onVisible);
+		const poll = setInterval(() => { if (document.visibilityState === "visible") apiUpdate(); }, 15000);
+
 		return () => {
+			window.removeEventListener("aura-playback-changed", refresh);
+			window.removeEventListener("focus", refresh);
+			document.removeEventListener("visibilitychange", onVisible);
+			clearInterval(poll);
 			source.cancel();
 			clearTimeout(timerRef.current);
 			if (player && typeof player.disconnect === 'function') player.disconnect();
@@ -158,7 +172,6 @@ const Player = React.forwardRef(({ token }, ref) => {
 	};
 
 	const apiUpdate = () => {
-		console.log("hello");
 		if (timerRef.current) {
 			clearTimeout(timerRef.current);
 		}
@@ -197,14 +210,14 @@ const Player = React.forwardRef(({ token }, ref) => {
 					}));
 					setPlayInfo(item);
 				} else if (response.status === 204) {
-					setMessage(
-						"Player is not working, select a device to start listening"
-					);
-					setConnectTip(true);
-				} else {
-					setMessage(
-						`ERROR: server response with ${response}. Player feature is unavailable!`
-					);
+					// Nothing is playing anywhere yet
+					setPlayInfo({ album: {}, artists: [], name: "", id: "" });
+					setPlaybackState((state) => ({ ...state, play: false }));
+					if (!isMobileRef.current) {
+						setMessage("Nothing is playing – pick a device to start listening");
+					}
+				} else if (!isMobileRef.current) {
+					setMessage("Could not reach Spotify playback right now");
 				}
 			})
 			.catch((error) => console.log(error));

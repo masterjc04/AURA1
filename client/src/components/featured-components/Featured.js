@@ -10,6 +10,8 @@ import UserPrompt from './UserPrompt'
 import SearchBar from './SearchBar'
 import UserInfo from './UserInfo'
 import CollectionNav from './CollectionNav'
+import MobileAvatar from '../mobile/MobileAvatar'
+import MobileBack from '../mobile/MobileBack'
 
 
 function Featured (props){
@@ -29,6 +31,7 @@ function Featured (props){
         <div className='featured' ref={scrollRef}>
             {!phoneOwnHeader && <Headerbar>
                 <HistoryNav />
+                {isMobile && <MobileBack />}
 
                 <Route exact path='/search'>
                     <SearchBar query={query} setQuery={setQuery} resetQuery={resetQuery}/>
@@ -38,7 +41,7 @@ function Featured (props){
                     <CollectionNav/>
                 </Route>
 
-                {loggedIn? <UserInfo />:<UserPrompt />}
+                {isMobile ? <MobileAvatar /> : loggedIn? <UserInfo />:<UserPrompt />}
 
             </Headerbar>}
 

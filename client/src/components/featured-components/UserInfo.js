@@ -31,7 +31,9 @@ const UserInfo = () => {
         <div style={divStyle}>
             <button className='UserInfoButton no-outline' onClick={toggleOpen}>
                 <figure style={figureStyle}>
-                    <img loading='eager' src={imgSrc} style={imgStyle} alt=''></img>
+                    {imgSrc
+                        ? <img loading='eager' src={imgSrc} style={imgStyle} alt=''></img>
+                        : <span className='avatarInitial'>{(display_name || '?').trim().charAt(0).toUpperCase()}</span>}
                 </figure>
                 <span className='UserInfoSpan mediaNoneXL'>
                     {display_name}

@@ -2113,3 +2113,20 @@ button, a, .chip, .quickTile, .libRow, .catTile, .PlayCard, .miniPlayer{ touch-a
 @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ===== fixes: avatar, back button, scrollbars, no-device help ===== */
+.avatarInitial{ display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: linear-gradient(135deg,#c084fc,#8b5cf6); color: #120f1d; font-weight: 800; font-size: 14px; border-radius: 50%; }
+.mBack{ display: none; }
+.ndBody{ padding: 8px 20px 4px; text-align: center; color: #fff; }
+.ndIcon{ width: 64px; height: 64px; margin: 4px auto 14px; border-radius: 50%; background: var(--aura-gradient); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.ndBody h2{ font-size: 20px; margin-bottom: 8px; }
+.ndBody p{ color: var(--main-text); font-size: 14px; line-height: 20px; margin-bottom: 20px; }
+.ndButton{ display: block; padding: 14px; border-radius: 500px; background: #fff; color: #000; font-weight: 700; text-decoration: none; font-size: 15px; }
+.ndLater{ display: block; width: 100%; margin-top: 8px; padding: 12px; background: none; border: 0; color: var(--main-text); font-family: inherit; font-size: 14px; }
+@media (max-width: 767px){
+    .featured{ scrollbar-width: none; }
+    .featured::-webkit-scrollbar{ display: none; width: 0; }
+    .mBack{ display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; }
+    .header-bar{ justify-content: space-between; }
+    .header-bar .mAvatar{ margin-left: auto; }
+}

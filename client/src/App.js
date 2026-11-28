@@ -16,6 +16,7 @@ import Player from './components/footer-components/Player'
 import Featured from './components/featured-components/Featured.js'
 import Loading from './components/featured-components/Loading.js'
 import CreateTab from './components/mobile/CreateTab'
+import NoDeviceSheet from './components/mobile/NoDeviceSheet'
 
 
 import getHashParams from './utilities/getHashParams'
@@ -160,6 +161,7 @@ function App() {
               <Footer>
                 {loggedIn? <Player token={token} ref={playerRef}/>: <CTAbanner/>}
               </Footer>
+              {loggedIn && <NoDeviceSheet />}
 
             </LibraryContext.Provider>
             </UserContext.Provider>

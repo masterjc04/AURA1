@@ -10,6 +10,7 @@ import {TokenContext, UserContext} from '../../utilities/context'
 import useTokenScroll from '../../utilities/hooks/useTokenScroll'
 import reqWithToken from '../../utilities/reqWithToken'
 import putWithToken from '../../utilities/putWithToken'
+import Loading from '../featured-components/Loading'
 
 
 const LikePage = () => {
@@ -20,11 +21,13 @@ const LikePage = () => {
         name: 'Liked Songs',
         description: '',
         user: [user],
+        total: null,
         followers: 0,
         primary_color: 'rgb(70, 62, 118)',
-        images: [{url: 'https://t.scdn.co/images/3099b3803ad9496896c43f22fe9be8c4.png'}],
+        images: [{url: '/liked-songs.svg'}],
     }
     const [tracks, setTracks] = useState([])
+    const [loaded, setLoaded] = useState(false)
     const source = axios.CancelToken.source()
     const [setNext, lastRef] = useTokenScroll(setTracks, token, source)
 
@@ -33,11 +36,13 @@ const LikePage = () => {
 
         requestPlaylist()
             .then((data) => {
+                setLoaded(true)
+                if (!data || !data.data) return
                 const _tracks = data.data.items
                 setTracks(tracks => [...tracks, ..._tracks.map((track) => track.track)])
                 setNext(data.data.next)
             })
-            .catch((error) => console.log(error))
+            .catch((error) => { setLoaded(true); console.log(error) })
         
         return () => source.cancel()
     // eslint-disable-next-line
@@ -48,7 +53,7 @@ const LikePage = () => {
             return track.uri
         })
         const body = {
-            uris: track_uris
+            uris: track_uris.slice(0, 100)
         }
 
         const request = putWithToken(`https://api.spotify.com/v1/me/player/play`, token, source, body)
@@ -60,8 +65,10 @@ const LikePage = () => {
     }
 
     const playTrack = (uri) => {
+        const all = tracks.map(t => t.uri)
+        const start = Math.max(0, all.indexOf(uri))
         const body = {
-            uris: [uri]
+            uris: all.slice(start, start + 100)
         }
         const request = putWithToken(`https://api.spotify.com/v1/me/player/play`, token, source, body)
         request()
@@ -71,14 +78,17 @@ const LikePage = () => {
             .catch(error => console.log(error))
     }
 
+    if (!loaded) return <Loading />
+
     return (
-        <div className='listPage' style={{display: `${tracks.length===0? 'none':'block'}`}}>
+        <div className='listPage'>
             <PageBanner pageTitle='playlist' bannerInfo={bannerInfo}/>
             <div className="playListContent">
                 <div className="playListOverlay" style={{backgroundColor: `${bannerInfo.primary_color}`}}></div>
                 <PlayListFunctions type='playOnly' playContext={playTracks}/>
                 <div className="page-content">
                     <TrackList ref={lastRef} tracks={tracks} playContextTrack={playTrack}/>
+                    {tracks.length === 0 && <p className="homeHint" style={{padding: '24px 0'}}>Songs you like will appear here. Tap the heart on any song to save it.</p>}
                 </div>
             </div>
         </div>

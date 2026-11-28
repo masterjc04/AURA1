@@ -9,6 +9,7 @@ import UserPrompt from './UserPrompt'
 import SearchBar from './SearchBar'
 import UserInfo from './UserInfo'
 import CollectionNav from './CollectionNav'
+import MobileBrand from './MobileBrand'
 
 
 function Featured (props){
@@ -23,6 +24,9 @@ function Featured (props){
         <div className='featured'>
             <Headerbar>
                 <HistoryNav />
+                <Route exact path='/'>
+                    <MobileBrand />
+                </Route>
 
                 <Route exact path='/search'>
                     <SearchBar query={query} setQuery={setQuery} resetQuery={resetQuery}/>

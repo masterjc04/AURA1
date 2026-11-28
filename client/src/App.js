@@ -19,7 +19,7 @@ import Loading from './components/featured-components/Loading.js'
 
 import getHashParams from './utilities/getHashParams'
 import reqWithToken from './utilities/reqWithToken'
-import {UserContext, LoginContext, TokenContext, MessageContext, PlayContext} from './utilities/context'
+import {UserContext, LoginContext, TokenContext, MessageContext, PlayContext, LibraryContext} from './utilities/context'
 
 function App() {
   const [loading, setLoading] = useState(true)
@@ -131,6 +131,9 @@ function App() {
         <MessageContext.Provider value={setStatusMessage}>
           <LoginContext.Provider
             value={loggedIn}>
+            <TokenContext.Provider value={token}>
+            <UserContext.Provider value={userInfo}>
+            <LibraryContext.Provider value={{refreshPlaylist}}>
               
               <Sidebar>
                 <Logo />
@@ -149,16 +152,16 @@ function App() {
               </Sidebar>
               
               <PlayContext.Provider value={updatePlayer}>
-                <TokenContext.Provider value={token}>
-                    <UserContext.Provider value={userInfo}>
                       <Featured loggedIn={loggedIn} playlists={playlists} refreshPlaylist={() => refreshPlaylist()} message={message} status={status} />
-                    </UserContext.Provider>
-                </TokenContext.Provider>
               </PlayContext.Provider>
 
               <Footer>
                 {loggedIn? <Player token={token} ref={playerRef}/>: <CTAbanner/>}
               </Footer>
+
+            </LibraryContext.Provider>
+            </UserContext.Provider>
+            </TokenContext.Provider>
                   
           </LoginContext.Provider>
 

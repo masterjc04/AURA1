@@ -134,6 +134,9 @@ api.get("/refresh_token", async (req, res) => {
 	}
 });
 
+// Lightweight check used by the keep-awake job
+api.get("/health", (req, res) => res.status(200).send({ ok: true }));
+
 api.get("/logout", (req, res) => {
 	res.clearCookie(refreshKey, cookieOption);
 	res.status(200).send("logged out");

@@ -3,6 +3,7 @@ import {Route} from 'react-router-dom'
 import axios from 'axios'
 
 import CollectionRow from '../featured-components/CollectionRow'
+import {NewPlaylistButton} from '../sidebar-components/CreatePlaylist'
 
 import {TokenContext} from '../../utilities/context'
 import reqWithToken from '../../utilities/reqWithToken'
@@ -22,8 +23,8 @@ const CollectionPage = ({playlists}) => {
                 const requestAlbum = reqWithToken('https://api.spotify.com/v1/me/albums', token, cancelSource)
 
                 const [_artists, _albums] = await Promise.all([requestArtist(), requestAlbum()])
-                setArtists(_artists.data.artists.items)
-                setAlbums(_albums.data.items)
+                if (_artists && _artists.data) setArtists(_artists.data.artists.items)
+                if (_albums && _albums.data) setAlbums(_albums.data.items)
             }
 
             makeRequests()
@@ -36,6 +37,7 @@ const CollectionPage = ({playlists}) => {
     return (
         <div className='page-content' style={{paddingTop:'16px'}}>
             <Route exact path='/collection/playlist'>
+                <NewPlaylistButton />
                 <CollectionRow name='Playlists' playlists={playlists}/>
             </Route>
             <Route exact path='/collection/artist'>

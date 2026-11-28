@@ -1,6 +1,7 @@
 import React, {useContext} from 'react'
 import Icon from '../icons'
 import {LoginContext, PlayContext} from '../../utilities/context'
+import {shareCurrentPage} from '../../utilities/library'
 
 export default function PlayListFunctions({type, follow, onFollow, setMessage, playContext}) {
     const loggedIn = useContext(LoginContext)
@@ -15,14 +16,14 @@ export default function PlayListFunctions({type, follow, onFollow, setMessage, p
         case 'none':
             return (
                 <div className="playListFunctions">
-                    <MoreButton onClick={() => setMessage('Oops, it look like I chose not to implement this feature :)')}/>
+                    <MoreButton onClick={() => shareCurrentPage(setMessage)}/>
                 </div>
             )
         case 'user':
             return (
                 <div className="playListFunctions">
                     <FollowButton follow={follow} onFollow={onFollow} loggedIn={loggedIn}/>
-                    <MoreButton onClick={() => setMessage('Oops, it look like I chose not to implement this feature :)')}/>
+                    <MoreButton onClick={() => shareCurrentPage(setMessage)}/>
                 </div>
                     
             )
@@ -31,7 +32,7 @@ export default function PlayListFunctions({type, follow, onFollow, setMessage, p
                 <div className="playListFunctions">
                     <PlayButtonLarge loggedIn={loggedIn} playContext={playContext}/>
                     <FollowButton follow={follow} onFollow={onFollow} loggedIn={loggedIn}/>
-                    <MoreButton onClick={() => setMessage('Oops, it look like I chose not to implement this feature :)')}/>
+                    <MoreButton onClick={() => shareCurrentPage(setMessage)}/>
                 </div>
             )
         default:
@@ -39,7 +40,7 @@ export default function PlayListFunctions({type, follow, onFollow, setMessage, p
                 <div className="playListFunctions">
                     <PlayButtonLarge loggedIn={loggedIn} playContext={playContext}/>
                     <LikeButton follow={follow} onFollow={onFollow} loggedIn={loggedIn}/>
-                    <MoreButton onClick={() => setMessage('Oops, it look like I chose not to implement this feature :)')}/>
+                    <MoreButton onClick={() => shareCurrentPage(setMessage)}/>
                 </div>
             )
     }
@@ -98,6 +99,6 @@ function FollowButton({follow, onFollow, loggedIn}){
 
 function MoreButton({onClick}){
     return (
-        <button className="moreButton no-outline" title="More" onClick={onClick}>• • •</button>
+        <button className="moreButton no-outline" title="Share" onClick={onClick}>• • •</button>
     )
 }

@@ -7,7 +7,7 @@ export default function Loading({type}) {
         {type === 'app'? 
         <Loader 
             type='Bars'
-            color='#1db954'/>
+            color='#8b5cf6'/>
         :
         <Loader 
             type='ThreeDots'

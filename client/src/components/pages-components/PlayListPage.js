@@ -11,6 +11,7 @@ import {TokenContext, LoginContext, MessageContext, PlayContext} from '../../uti
 import useId from '../../utilities/hooks/useId'
 import useInfiScroll from '../../utilities/hooks/useInfiScroll'
 import putWithToken from '../../utilities/putWithToken'
+import reqWithToken from '../../utilities/reqWithToken'
 
 export default function PlayListPage({playlists, refreshPlaylist}) {
     const id = useId('playlist')
@@ -49,15 +50,24 @@ export default function PlayListPage({playlists, refreshPlaylist}) {
         setTracks([])
         setLoading(true)
 
-        const [playSource, makeRequest] = makeAxiosRequest(`https://api.spotify.com/v1/playlists/${id}`)
+        // Use your own login when available so private and newly created playlists load too
+        const playlistUrl = `https://api.spotify.com/v1/playlists/${id}`
+        const [playSource, proxyRequest] = makeAxiosRequest(playlistUrl)
+        const makeRequest = token
+            ? () => reqWithToken(playlistUrl, token, playSource)().then(res => {
+                if (res && res.data) return res.data
+                return proxyRequest()
+            })
+            : proxyRequest
 
         if (id){
             makeRequest()
             .then((data) => {
-                const {name, description, owner, followers, primary_color, tracks, images, uri} = data
-                setbannerInfo(bannerInfo => ({...bannerInfo, name, description, user:[owner], followers, primary_color, images}))
-                setTracks(tracks.items.map((track) => track.track))
-                setNext(tracks.next)
+                const {name, description, owner, followers, primary_color, images, uri} = data
+                const trackPage = data.tracks || data.items || {items: [], next: null}
+                setbannerInfo(bannerInfo => ({...bannerInfo, name, description, user:[owner], followers: followers || {total: 0}, primary_color, images: images || []}))
+                setTracks((trackPage.items || []).map((entry) => entry.track || entry.item).filter(Boolean))
+                setNext(trackPage.next)
                 setUri(uri)
                 setLoading(false)
             })
@@ -140,7 +150,7 @@ export default function PlayListPage({playlists, refreshPlaylist}) {
         loading? 
         <Loading />
         : 
-        <div className='listPage' style={{display: `${tracks.length===0? 'none':'block'}`}}>
+        <div className='listPage'>
             <PageBanner pageTitle='playlist' bannerInfo={bannerInfo}/>
             <div className="playListContent">
                 <div className="playListOverlay" style={{backgroundColor: `${bannerInfo.primary_color}`}}></div>

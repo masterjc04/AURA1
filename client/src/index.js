@@ -14,4 +14,19 @@ ReactDOM.render(
   document.getElementById('root')
 );
 
+// Let the browser install AURA as an app
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
+window.addEventListener('beforeinstallprompt', (event) => {
+  window.auraInstallPrompt = event
+  window.dispatchEvent(new Event('aura-installable'))
+})
+window.addEventListener('appinstalled', () => {
+  window.auraInstallPrompt = null
+  window.dispatchEvent(new Event('aura-installable'))
+})
+
 

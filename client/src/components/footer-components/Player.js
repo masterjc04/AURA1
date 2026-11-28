@@ -51,7 +51,7 @@ const Player = React.forwardRef(({ token }, ref) => {
 		return () => {
 			source.cancel();
 			clearTimeout(timerRef.current);
-			player.disconnect();
+			if (player && typeof player.disconnect === 'function') player.disconnect();
 		};
 		// eslint-disable-next-line
 	}, []);

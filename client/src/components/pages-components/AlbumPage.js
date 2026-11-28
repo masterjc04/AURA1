@@ -13,6 +13,7 @@ import useInfiScroll from '../../utilities/hooks/useInfiScroll'
 import {TokenContext, MessageContext, PlayContext} from '../../utilities/context'
 import putWithToken from '../../utilities/putWithToken'
 import makeAxiosRequest from '../../utilities/makeAxiosRequest'
+import {isSaved, setSaved} from '../../utilities/library'
 
 export default function AlbumPage() {
     const id = useId()
@@ -36,6 +37,7 @@ export default function AlbumPage() {
 
     const [tracks, setTracks] = useState([])
     const [uri, setUri] = useState('')
+    const [saved, setSavedState] = useState(false)
     const [setNext, lastRef] = useInfiScroll(setTracks)
     const source = axios.CancelToken.source()
 
@@ -75,6 +77,23 @@ export default function AlbumPage() {
         return () => source.cancel()
     // eslint-disable-next-line
     }, [id])
+
+    useEffect(() => {
+        let active = true
+        setSavedState(false)
+        if (id && token) isSaved('album', id, token).then(s => { if (active) setSavedState(s) })
+        return () => { active = false }
+    }, [id, token])
+
+    const toggleSaved = () => {
+        const next = !saved
+        setSaved('album', id, token, next)
+            .then(() => {
+                setSavedState(next)
+                setMessage(next ? 'Saved to Your Library' : 'Removed from Your Library')
+            })
+            .catch(() => setMessage('Could not update your library, try again'))
+    }
 
     const playContext = () => {
         const body = {
@@ -117,7 +136,7 @@ export default function AlbumPage() {
             <PageBanner pageTitle={bannerInfo.album_type} bannerInfo={bannerInfo}/>
             <div className="playListContent">
                 <div className="playListOverlay" style={{backgroundColor: `${bannerInfo.primary_color}`}}></div>
-                <PlayListFunctions onFollow={() => setMessage('Oops looks like the Spotify API does not support following albums')} setMessage={setMessage} playContext={playContext}/>
+                <PlayListFunctions onFollow={toggleSaved} follow={saved} setMessage={setMessage} playContext={playContext}/>
                 <div className="page-content">
                     <TrackList ref={lastRef} tracks={tracks} highlight={highlight} playContextTrack={playContextTrack}/>
                 </div>

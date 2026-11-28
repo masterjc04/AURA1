@@ -1,6 +1,11 @@
 :root{
-    --spotify-green: #1db954;
-    --spotify-green-bright: #1ed760;
+    --spotify-green: #8b5cf6;
+    --aura-accent: #8b5cf6;
+    --aura-accent-bright: #a78bfa;
+    --aura-cyan: #22d3ee;
+    --aura-gradient: linear-gradient(135deg, #c084fc 0%, #8b5cf6 50%, #22d3ee 100%);
+    --aura-bg: #0b0a12;
+    --spotify-green-bright: #a78bfa;
     --main-text: #b3b3b3; 
     --player-height: 90px;
     --side-bar-margin: 24px;
@@ -1696,6 +1701,41 @@ body{
         display: none;
     }
 }
+
+/* ===== AURA theme ===== */
+body{ background: var(--aura-bg); }
+.sidebar{ background: var(--aura-bg); }
+.featured{
+    background: #121018;
+    background-image: linear-gradient(180deg, rgba(139,92,246,.22) 0px, rgba(18,16,24,0) 340px);
+}
+.footer{ background: #17141f; border-top: 1px solid #0b0a12; }
+.activeMainNav{ background: rgba(139,92,246,.18); }
+.PlayCard{ background: #1c1926; transition: background-color .25s ease; }
+.PlayCard:hover{ background: #262236; }
+.playButton, .smallButton{ background: var(--aura-gradient); box-shadow: 0 8px 24px rgba(139,92,246,.35); }
+.playButton{ color: #fff; }
+.CTA-banner{ background-image: linear-gradient(90deg, #7c3aed, #4f46e5 55%, #0891b2); }
+.status-bar{ background-color: #6d28d9; }
+.logo .spotify-logo{ color: #fff; }
+
+.installButton{ background: none; border: 0; width: 100%; cursor: pointer; font-family: inherit; font-size: inherit; }
+
+.newPlaylistButton{
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 0 20px;
+    padding: 10px 20px;
+    border: 0; border-radius: 500px;
+    background: var(--aura-gradient);
+    color: #fff; font-weight: 700; font-size: 14px; letter-spacing: .02em;
+    cursor: pointer;
+    font-family: inherit;
+}
+.newPlaylistPlus{ font-size: 20px; line-height: 1; }
+
+.mobileBrand{ display: none; }
+.homeHint{ color: var(--main-text); font-size: 15px; }
+
 /* ===== AURA phone layout ===== */
 @media (max-width: 767px){
     .App{
@@ -1735,6 +1775,7 @@ body{
     /* Header */
     .header-bar{ padding: 10px 12px; height: 56px; }
     .HistoryNav{ display: none; }
+    .header-bar > :last-child{ margin-left: auto; }
     .PromptButton{ padding: 8px 18px; font-size: 12px; margin-left: 8px; }
     .SearchContainer{ min-width: 0; }
 
@@ -1804,4 +1845,15 @@ body{
     .cta-content{ margin-left: 0; }
 
     .toolTip{ max-width: 90vw; }
+
+    /* AURA header on phones */
+    .mobileBrand{ display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .mobileBrandMark{ width: 28px; height: 28px; }
+    .mobileBrandName{ color: #fff; font-weight: 700; font-size: 20px; letter-spacing: .12em; }
+    .installPill{
+        margin-left: 6px; padding: 5px 12px; border-radius: 500px; border: 1px solid rgba(255,255,255,.35);
+        background: rgba(255,255,255,.08); color: #fff; font-size: 12px; font-weight: 600; font-family: inherit;
+    }
+    .nav-link.activeMainNav{ color: var(--aura-accent-bright); }
+    .header-bar:not([style*="none"]){ background: rgba(11,10,18,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 }

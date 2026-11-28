@@ -1696,3 +1696,112 @@ body{
         display: none;
     }
 }
+/* ===== AURA phone layout ===== */
+@media (max-width: 767px){
+    .App{
+        height: 100vh;
+        height: 100dvh;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto auto;
+    }
+
+    .featured{ grid-row: 1; grid-column: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .footer{ grid-row: 2; min-width: 0; }
+
+    /* Sidebar becomes a bottom tab bar */
+    .sidebar{
+        grid-row: 3;
+        grid-column: 1;
+        width: 100%;
+        padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+        flex-direction: row;
+        border-top: 1px solid #1a1a1a;
+    }
+    .sidebar .logo-link, .sidebar .playlists, .sidebar .cta-wrapper{ display: none; }
+    .nav-list{ display: flex; width: 100%; justify-content: space-around; }
+    .NavItem{ flex: 1; padding: 0; }
+    .nav-link{
+        flex-direction: column;
+        justify-content: center;
+        height: 52px;
+        padding: 0;
+        font-size: 11px;
+        font-weight: 500;
+        background: none !important;
+    }
+    .nav-link.activeMainNav{ color: #fff; }
+    .nav-icon{ margin: 0 0 2px; height: 24px; }
+
+    /* Header */
+    .header-bar{ padding: 10px 12px; height: 56px; }
+    .HistoryNav{ display: none; }
+    .PromptButton{ padding: 8px 18px; font-size: 12px; margin-left: 8px; }
+    .SearchContainer{ min-width: 0; }
+
+    /* Page content and cards */
+    .page-content{ padding: 0 12px; }
+    .pageContent{ grid-gap: 24px; }
+    .RowGrid, .browseGrid{
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        grid-gap: 12px;
+    }
+    .PlayCard{ padding: 12px 12px 8px; }
+    .CardDisplay{ margin-bottom: 10px; }
+    .CardInfo{ height: auto; min-height: 52px; }
+
+    /* Banners on playlist / album / artist pages */
+    .banner{
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-end;
+        height: auto !important;
+        min-height: 0;
+        padding: 72px 12px 16px;
+    }
+    .bannerImgDiv, .bannerImg{
+        width: 140px; height: 140px; min-width: 140px;
+        margin: 0 auto 16px;
+    }
+    .bannerTitle, .bannerTitleXL{ font-size: 28px; line-height: 34px; }
+    .playListFunctions{ padding: 16px 12px; }
+    .trackAlbum, .trackInfoSep{ display: none; }
+
+    .status-bar-wrapper{ left: 0; right: 0; width: auto; top: auto; bottom: 190px; padding: 0 12px; }
+    .status-bar{ padding: 10px 16px; font-size: 14px; }
+
+    /* Player: song + devices on top, controls below */
+    .player{
+        height: auto;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "left right" "center center";
+        row-gap: 4px;
+        padding: 8px 12px;
+    }
+    .player-left{ grid-area: left; width: auto; min-width: 0; }
+    .player-right{ grid-area: right; width: auto; min-width: 0; }
+    .player-center{ grid-area: center; width: 100%; max-width: none; }
+    .player-control-buttons{ margin-bottom: 4px; }
+    .extra-controls{ width: auto; }
+    .volume-control{ display: none; }
+    .player-cover{ width: 44px; height: 44px; min-width: 44px; }
+
+    /* Devices popup fills the width above the player */
+    .connect-devices{
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        width: auto;
+        bottom: 190px;
+    }
+    .connect-devices::before{ display: none; }
+    .connect-devices-content{ max-height: 60vh; }
+
+    /* Logged-out banner */
+    .CTA-banner{ padding: 10px 12px; }
+    .CTA-banner h3{ font-size: 13px !important; line-height: 18px !important; }
+    .CTA-banner .PromptButton{ padding: 8px 20px !important; margin: 0 0 0 8px !important; }
+    .cta-content{ margin-left: 0; }
+
+    .toolTip{ max-width: 90vw; }
+}

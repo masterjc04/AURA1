@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import {Route} from 'react-router-dom'
+import {Route, useLocation} from 'react-router-dom'
+import useIsMobile from '../../utilities/hooks/useIsMobile'
 
 import Headerbar from './Headerbar'
 import PageContent from './PageContent'
@@ -9,7 +10,6 @@ import UserPrompt from './UserPrompt'
 import SearchBar from './SearchBar'
 import UserInfo from './UserInfo'
 import CollectionNav from './CollectionNav'
-import MobileBrand from './MobileBrand'
 
 
 function Featured (props){
@@ -19,14 +19,14 @@ function Featured (props){
     const resetQuery = ()=>{
         setQuery('')
     }
+    const isMobile = useIsMobile()
+    const {pathname} = useLocation()
+    const phoneOwnHeader = isMobile && (pathname === '/' || pathname.startsWith('/search') || pathname.startsWith('/collection'))
 
     return (
         <div className='featured'>
-            <Headerbar>
+            {!phoneOwnHeader && <Headerbar>
                 <HistoryNav />
-                <Route exact path='/'>
-                    <MobileBrand />
-                </Route>
 
                 <Route exact path='/search'>
                     <SearchBar query={query} setQuery={setQuery} resetQuery={resetQuery}/>
@@ -38,9 +38,9 @@ function Featured (props){
 
                 {loggedIn? <UserInfo />:<UserPrompt />}
 
-            </Headerbar>
+            </Headerbar>}
 
-            <PageContent query={query} {...props}/>
+            <PageContent query={query} setQuery={setQuery} {...props}/>
         </div>
     );
 }

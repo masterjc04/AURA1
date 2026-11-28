@@ -35,8 +35,8 @@ export async function setSaved(type, id, token, save) {
     }
 }
 
-export async function createPlaylist(token, userId, name) {
-    const body = { name, public: false, description: 'Made with AURA' }
+export async function createPlaylist(token, userId, name, collaborative = false) {
+    const body = { name, public: false, collaborative, description: 'Made with AURA' }
     try {
         const res = await axios.post(`${API}/me/playlists`, body, { headers: auth(token) })
         return res.data

@@ -17,9 +17,12 @@ import reqWithToken from "../../utilities/reqWithToken";
 import msTimeFormat from "../../utilities/utils";
 import putWithToken from "../../utilities/putWithToken";
 import { MessageContext } from "../../utilities/context";
+import useIsMobile from "../../utilities/hooks/useIsMobile";
+import MobilePlayer from "../mobile/MobilePlayer";
 
 const Player = React.forwardRef(({ token }, ref) => {
 	const setMessage = useContext(MessageContext);
+	const isMobile = useIsMobile();
 	const [playbackState, setPlaybackState] = useState({
 		play: false,
 		shuffle: false,
@@ -369,6 +372,31 @@ const Player = React.forwardRef(({ token }, ref) => {
 			})
 			.catch((error) => setMessage(`ERROR: ${error}`));
 	};
+
+	if (isMobile) {
+		return (
+			<>
+				{playbackState.play ? (
+					<Heartbeat heartbeatFunction={updatePlayback} heartbeatInterval={500} />
+				) : null}
+				<MobilePlayer
+					playInfo={playInfo}
+					playbackState={playbackState}
+					playback={playback}
+					scrubPb={scrubPb}
+					togglePlay={togglePlay}
+					skipNext={skipNext}
+					skipPrev={skipPrev}
+					toggleShuffle={toggleShuffle}
+					toggleRepeat={toggleRepeat}
+					seekPlayback={seekPlayback}
+					scrubPlayback={scrubPlayback}
+					connectTip={connectTip}
+					setConnectTip={setConnectTip}
+				/>
+			</>
+		);
+	}
 
 	return (
 		<>

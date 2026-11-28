@@ -15,6 +15,7 @@ import CTAbanner from './components/footer-components/CTAbanner'
 import Player from './components/footer-components/Player'
 import Featured from './components/featured-components/Featured.js'
 import Loading from './components/featured-components/Loading.js'
+import CreateTab from './components/mobile/CreateTab'
 
 
 import getHashParams from './utilities/getHashParams'
@@ -141,6 +142,7 @@ function App() {
                   <NavItem to='/' exact={true} name='Home' label='Home' />
                   <NavItem to='/search' exact={true} name='Search' label='Search' />
                   <NavItem to='/collection' exact={false} name='Library' label='Your Library' data_tip='library' data_for='tooltip' data_event='click' style={{ pointerEvents: loggedIn? 'auto':'none'}}/>
+                  <CreateTab />
                 </NavList>
                 <PlayLists 
                   top={<FeaturedPlaylist>

@@ -14,18 +14,23 @@ import LikePage from '../pages-components/LikePage'
 import ReactToolTip from 'react-tooltip'
 import generateContent from '../../utilities/TipContent'
 import {LoginContext} from '../../utilities/context'
+import useIsMobile from '../../utilities/hooks/useIsMobile'
+import MobileHome from '../mobile/MobileHome'
+import MobileSearch from '../mobile/MobileSearch'
+import MobileLibrary from '../mobile/MobileLibrary'
 
-export default function PageContent({query, playlists, refreshPlaylist, message, status}) {
+export default function PageContent({query, setQuery, playlists, refreshPlaylist, message, status}) {
     const loggedIn = useContext(LoginContext)
+    const isMobile = useIsMobile()
 
     return (
         <>
         <Switch>
             <Route exact path='/'>
-                <HomePage />
+                {isMobile ? <MobileHome /> : <HomePage />}
             </Route>
             <Route path={`/search`}>
-                <SearchPage query={query}/>
+                {isMobile ? <MobileSearch query={query} setQuery={setQuery}/> : <SearchPage query={query}/>}
             </Route>
             <Route path='/genre'>
                 <GenrePage />
@@ -43,8 +48,10 @@ export default function PageContent({query, playlists, refreshPlaylist, message,
                 <ArtistPage />
             </Route>
             <Route path='/collection'>
-                {loggedIn ? <Redirect to='/collection/playlist'/>:<Redirect to='/'/>}
-                <CollectionPage playlists={playlists}/>
+                {!loggedIn ? <Redirect to='/'/> : isMobile ? <MobileLibrary playlists={playlists}/> : <>
+                    <Redirect to='/collection/playlist'/>
+                    <CollectionPage playlists={playlists}/>
+                </>}
             </Route>
             <Route path='/tracks'>
                 {loggedIn ? <LikePage />:<Redirect to='/'/>}

@@ -1,58 +1,49 @@
-import React from 'react'
-import {useEffect, useState, useContext} from 'react'
-import makeAxiosRequest from '../../utilities/makeAxiosRequest'
+import React, { useEffect, useState, useContext } from 'react'
 
 import PageTitle from '../featured-components/PageTitle'
 import PlayCard from '../featured-components/PlayCard'
+import Loading from '../featured-components/Loading'
 
 import useId from '../../utilities/hooks/useId'
-import useInfiScroll from '../../utilities/hooks/useInfiScroll'
-import {MessageContext} from '../../utilities/context'
+import makeAxiosRequest from '../../utilities/makeAxiosRequest'
+import { spotifyGet } from '../../utilities/spotify'
+import { genreById } from '../../utilities/genres'
+import { TokenContext } from '../../utilities/context'
 
-
+// A genre / mood page built from search (Spotify's category endpoints are gone)
 export default function GenrePage() {
     const id = useId()
-    const setMessage = useContext(MessageContext)
-
-    const [playLists, setPlayLists] = useState([])
-    const [name, setName] = useState('')
-
-    const [setNext, lastRef] = useInfiScroll(setPlayLists)
+    const token = useContext(TokenContext)
+    const genre = genreById(id)
+    const [lists, setLists] = useState(null)
 
     useEffect(() => {
-        const [nameSource, requestName] = makeAxiosRequest(`https://api.spotify.com/v1/browse/categories/${id}`)
-        const [listSource, requestList] = makeAxiosRequest(`https://api.spotify.com/v1/browse/categories/${id}/playlists?limit=50`)
-
-        const makeRequest = async () => {
-            try{
-                const [nameData, listData] = await Promise.all([requestName(), requestList()])
-                setName(nameData.name)
-                setPlayLists(listData.playlists.items)
-                setNext(listData.playlists.next)
-            }catch(error){
-                setMessage(error)
-            }
-        }
-
-        if(id){
-            makeRequest()
-        }
-        
-        return () => {
-            nameSource.cancel()
-            listSource.cancel()
-        }
+        if (!id) return
+        let active = true
+        setLists(null)
+        const type = genre.id === 'podcasts' ? 'show' : 'playlist'
+        const url = `https://api.spotify.com/v1/search?q=${encodeURIComponent(genre.name)}&type=${type}&limit=40`
+        const run = token ? () => spotifyGet(url, token) : () => makeAxiosRequest(url)[1]().catch(() => null)
+        run().then(d => {
+            if (!active) return
+            const page = d && (d.playlists || d.shows)
+            setLists(((page && page.items) || []).filter(Boolean).map(x => ({ ...x, type: x.type || type })))
+        })
+        return () => { active = false }
     // eslint-disable-next-line
-    }, [id])
+    }, [id, token])
 
     return (
         <div className='GenrePage page-content'>
-            <PageTitle name={name}/>
-            <div className="browseGrid">
-                {playLists.map(playlist => (
-                    <PlayCard ref={lastRef} key={playlist.id} info={playlist} type="playlist"/>
-                ))}
-            </div>
+            <PageTitle name={genre.name}/>
+            {lists === null ? <Loading /> : (
+                <div className="browseGrid">
+                    {lists.map(item => (
+                        <PlayCard key={item.id} info={item} type={item.type}/>
+                    ))}
+                    {lists.length === 0 && <p className="homeHint">Nothing found for {genre.name} right now.</p>}
+                </div>
+            )}
         </div>
     )
 }

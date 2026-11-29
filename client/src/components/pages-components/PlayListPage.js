@@ -3,15 +3,16 @@ import axios from 'axios'
 
 import PageBanner from '../featured-components/PageBanner'
 import PlayListFunctions from '../featured-components/PlayListFunctions'
-import TrackList from '../featured-components/TrackList'
+import PlaylistTracks from '../featured-components/PlaylistTracks'
 import Loading from '../featured-components/Loading'
 
 import makeAxiosRequest from '../../utilities/makeAxiosRequest'
-import {TokenContext, LoginContext, MessageContext, PlayContext} from '../../utilities/context'
+import {TokenContext, LoginContext, MessageContext, PlayContext, UserContext} from '../../utilities/context'
 import useId from '../../utilities/hooks/useId'
 import useInfiScroll from '../../utilities/hooks/useInfiScroll'
 import putWithToken from '../../utilities/putWithToken'
 import reqWithToken from '../../utilities/reqWithToken'
+import { setSaved } from '../../utilities/library'
 
 export default function PlayListPage({playlists, refreshPlaylist}) {
     const id = useId('playlist')
@@ -19,6 +20,8 @@ export default function PlayListPage({playlists, refreshPlaylist}) {
     const token = useContext(TokenContext)
     const setMessage = useContext(MessageContext)
     const updatePlayer = useContext(PlayContext)
+    const me = useContext(UserContext) || {}
+    const [reloadKey, setReloadKey] = useState(0)
 
     const [loading, setLoading] = useState(true)
 
@@ -92,25 +95,16 @@ export default function PlayListPage({playlists, refreshPlaylist}) {
             source.cancel()
         }
     // eslint-disable-next-line
-    }, [id, loggedIn])
+    }, [id, loggedIn, reloadKey])
 
     const followPlaylist = () => {
-        const followReq = putWithToken(`https://api.spotify.com/v1/playlists/${id}/followers`, token, source, {}, like?'DELETE':'PUT')
-        followReq()
-            .then(response => {
-                if (response.status === 200){
-                    if(like){
-                        setMessage('Removed from your Library')
-                    }else{
-                        setMessage('Added to your Library')
-                    }
-                    setLike(!like)
-                    setTimeout(() => refreshPlaylist(), 1000)
-                }else{
-                    setMessage(`ERROR: Something went wrong! Server response: ${response.status}`)
-                }
+        setSaved('playlist', id, token, !like)
+            .then(() => {
+                setMessage(like ? 'Removed from your Library' : 'Added to your Library')
+                setLike(!like)
+                setTimeout(() => refreshPlaylist(), 1000)
             })
-            .catch(error => setMessage(`ERROR: ${error}`))
+            .catch(() => setMessage("Couldn't update your Library. Try again."))
     }
 
     const playContext = () => {
@@ -156,7 +150,9 @@ export default function PlayListPage({playlists, refreshPlaylist}) {
                 <div className="playListOverlay" style={{backgroundColor: `${bannerInfo.primary_color}`}}></div>
                 <PlayListFunctions onFollow={followPlaylist} follow={like} setMessage={setMessage} playContext={playContext}/>
                 <div className="page-content">
-                    <TrackList ref={lastRef} tracks={tracks} playContextTrack={playContextTrack}/>
+                    <PlaylistTracks playlistId={id} tracks={tracks} lastRef={lastRef} playContextTrack={playContextTrack}
+                        isOwner={!!(loggedIn && me.id && bannerInfo.user[0] && bannerInfo.user[0].id === me.id)}
+                        onChanged={() => setReloadKey(k => k + 1)}/>
                 </div>
             </div>
         </div>

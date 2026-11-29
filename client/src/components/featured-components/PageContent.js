@@ -10,6 +10,7 @@ import UserPage from '../pages-components/UserPage'
 import ArtistPage from '../pages-components/ArtistPage'
 import CollectionPage from '../pages-components/CollectionPage'
 import LikePage from '../pages-components/LikePage'
+import StatsPage from '../pages-components/StatsPage'
 
 import ReactToolTip from 'react-tooltip'
 import generateContent from '../../utilities/TipContent'
@@ -56,6 +57,9 @@ export default function PageContent({query, setQuery, playlists, refreshPlaylist
                     <Redirect to='/collection/playlist'/>
                     <CollectionPage playlists={playlists}/>
                 </>}
+            </Route>
+            <Route path='/stats'>
+                {loggedIn ? <StatsPage /> : <Redirect to='/'/>}
             </Route>
             <Route path='/tracks'>
                 {loggedIn ? <LikePage />:<Redirect to='/'/>}

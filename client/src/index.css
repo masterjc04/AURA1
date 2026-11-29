@@ -2146,3 +2146,59 @@ button, a, .chip, .quickTile, .libRow, .catTile, .PlayCard, .miniPlayer{ touch-a
     .fpControls{ flex: none; margin-top: 10px; }
     .fpBottom{ flex: none; margin-top: 14px; }
 }
+
+/* ===== AURA extras: genre tiles, stats, playlist tools ===== */
+.catGlyph{ position: absolute; right: -6px; bottom: -18px; font-size: 84px; font-weight: 900; line-height: 1; opacity: .28; transform: rotate(18deg); pointer-events: none; }
+.browsePage .catGrid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.browsePage .catTile{ display: block; height: 140px; padding: 14px; }
+.browsePage .catName{ font-size: 22px; font-weight: 700; }
+
+.statsPromo{ display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; padding: 12px 14px; border-radius: 10px; color: #fff; text-decoration: none;
+    background: linear-gradient(120deg, rgba(139,92,246,.35), rgba(236,72,153,.25)); border: 1px solid rgba(255,255,255,.08); }
+.statsPromo b{ display: block; font-size: 15px; }
+.statsPromo small{ display: block; color: #cfc8e6; font-size: 12.5px; margin-top: 1px; }
+.statsPromoIcon{ width: 40px; height: 40px; flex: none; border-radius: 8px; display: grid; place-items: center; background: var(--aura-gradient); }
+.statsPromoGo{ margin-left: auto; font-size: 26px; color: #cfc8e6; }
+
+.statsPage{ padding-bottom: 40px; }
+.statsHero{ margin: 0 -16px 18px; padding: 28px 16px 18px; background: linear-gradient(180deg, rgba(139,92,246,.45), rgba(18,16,24,0)); }
+.statsKicker{ font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #d9cffb; font-weight: 700; }
+.statsTitle{ font-size: 34px; font-weight: 900; margin: 4px 0 2px; letter-spacing: -.02em; }
+.statsSub{ color: #b9b2cf; margin: 0 0 14px; font-size: 14px; }
+.statsRanges{ display: flex; gap: 8px; flex-wrap: wrap; }
+.statsTopArtist{ display: flex; align-items: center; gap: 16px; color: #fff; text-decoration: none; margin-bottom: 18px; }
+.statsTopImg{ width: 96px; height: 96px; border-radius: 50%; overflow: hidden; flex: none; background: #2a2635; box-shadow: 0 10px 30px rgba(139,92,246,.35); }
+.statsTopImg img, .statsArtistImg img, .statsCover img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.statsLabel{ font-size: 12px; color: #b9b2cf; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.statsBig{ font-size: 26px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+.statsActions{ display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+.statsBtn{ border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; padding: 10px 18px; border-radius: 500px; font: 600 14px inherit; font-family: inherit; }
+.statsBtn.primary{ background: var(--aura-gradient); border-color: transparent; }
+.statsBtn:disabled{ opacity: .5; }
+.statsArtists{ margin-bottom: 18px; }
+.statsArtist{ flex: none; width: 104px; color: #fff; text-decoration: none; text-align: center; }
+.statsArtistImg{ position: relative; width: 104px; height: 104px; border-radius: 50%; overflow: visible; background: #2a2635; }
+.statsArtistImg img{ border-radius: 50%; }
+.statsRank{ position: absolute; left: -2px; bottom: -2px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--aura-gradient); font-size: 13px; font-weight: 800; display: grid; place-items: center; }
+.statsArtistName{ font-size: 13px; font-weight: 600; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.statsMeta{ font-size: 12px; color: #9a93b3; font-weight: 500; margin-left: 6px; }
+.statsTracks{ list-style: none; margin: 0; padding: 0; }
+.statsTrack{ display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 0; background: none; border: 0; color: #fff; text-align: left; font-family: inherit; }
+.statsNum{ width: 22px; flex: none; text-align: right; color: #9a93b3; font-weight: 700; font-size: 14px; }
+.statsCover{ width: 46px; height: 46px; flex: none; border-radius: 4px; overflow: hidden; background: #2a2635; }
+.statsText{ flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.statsName{ font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.statsArtistsLine{ font-size: 13px; color: #a7a0bf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.statsDur{ font-size: 13px; color: #9a93b3; flex: none; }
+
+.plTools{ display: flex; gap: 10px; align-items: center; margin: 4px 0 12px; }
+.plFind{ flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 38px; border-radius: 6px; background: rgba(255,255,255,.08); color: #b9b2cf; }
+.plFind input{ flex: 1; min-width: 0; background: none; border: 0; color: #fff; font: 14px inherit; font-family: inherit; }
+.plFind input::placeholder{ color: #9a93b3; }
+.plSort{ height: 38px; border-radius: 6px; border: 0; padding: 0 10px; background: rgba(255,255,255,.08); color: #fff; font: 600 13px inherit; font-family: inherit; }
+.plSort option{ background: #1b1824; }
+.plDupes{ display: block; width: 100%; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; border: 1px dashed rgba(139,92,246,.7); background: rgba(139,92,246,.12); color: #e4dcff; font: 600 13px inherit; font-family: inherit; text-align: left; }
+.plDupes.confirm{ background: #b91c1c; border-color: transparent; color: #fff; }
+.plHint{ color: #9a93b3; font-size: 13px; margin: 0 0 10px; }
+.plTools, .plDupes, .plHint{ position: relative; z-index: 2; }
+.statsTitle{ line-height: 1.15; margin: 6px 0 6px; }

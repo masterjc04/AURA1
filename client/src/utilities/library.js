@@ -11,6 +11,12 @@ const statusOf = (err) => (err && err.response ? err.response.status : 0)
 
 export async function isSaved(type, id, token) {
     if (!id || !token) return false
+    if (!LEGACY_PATH[type]) {
+        try {
+            const res = await axios.get(`${API}/me/library/contains?uris=spotify:${type}:${id}`, { headers: auth(token) })
+            return !!res.data[0]
+        } catch (e) { return false }
+    }
     try {
         const res = await axios.get(`${API}/me/${LEGACY_PATH[type]}/contains?ids=${id}`, { headers: auth(token) })
         return !!res.data[0]
@@ -27,6 +33,10 @@ export async function isSaved(type, id, token) {
 
 export async function setSaved(type, id, token, save) {
     const method = save ? 'put' : 'delete'
+    if (!LEGACY_PATH[type]) {
+        await axios({ method, url: `${API}/me/library?uris=spotify:${type}:${id}`, headers: auth(token) })
+        return
+    }
     try {
         await axios({ method, url: `${API}/me/${LEGACY_PATH[type]}?ids=${id}`, headers: auth(token) })
     } catch (err) {

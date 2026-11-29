@@ -5,7 +5,8 @@ import axios from 'axios'
 import makeAxiosRequest from '../../utilities/makeAxiosRequest'
 import getLocale from '../../utilities/locale'
 import useId from '../../utilities/hooks/useId'
-import reqWithToken from '../../utilities/reqWithToken'
+import { isSaved, setSaved } from '../../utilities/library'
+import { spotifyGet } from '../../utilities/spotify'
 import putWithToken from '../../utilities/putWithToken'
 import {TokenContext, LoginContext, MessageContext, PlayContext} from '../../utilities/context'
 
@@ -56,56 +57,42 @@ export default function ArtistPage() {
         setLoading(true)
         
         const [artistSource, requestArtist] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}`)
-        const [tracksSource, requestTracks] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}/top-tracks?country=${locale}`)
         const [albumSource, requestAlbum] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}/albums?include_groups=album&country=${locale}`)
         const [singleSource, requestSingle] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}/albums?include_groups=single&country=${locale}`)
         const [appearSource, requestAppear] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}/albums?include_groups=appears_on&country=${locale}`)
         const [compilationSource, requestCompilation] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}/albums?include_groups=compilation&country=${locale}`)
-        const [relatedSource, requestRelated] = makeAxiosRequest(`https://api.spotify.com/v1/artists/${id}/related-artists`)
+        // Each part may fail on its own (Spotify retired some endpoints) without blanking the page
+        const safe = (req) => req().catch(() => null)
+        const items = (d) => (d && d.items) || []
 
         if (loggedIn && id){
-            const requestFollow = reqWithToken(`https://api.spotify.com/v1/me/following/contains?type=artist&ids=${id}`, token, source)
-            requestFollow()
-                .then(response => {
-                    setFollow(response.data[0])
-                })
-                .catch(error => console.log(error))
+            isSaved('artist', id, token).then(setFollow).catch(() => {})
         }
-        
 
         const makeRequest = async ()=> {
-            try{
-                const [artistData, 
-                        tracksData, 
-                        albumData, 
-                        singleData, 
-                        appearData, 
-                        compilationData,
-                        relatedData] = await Promise.all([requestArtist(), requestTracks(), requestAlbum(), requestSingle(), requestAppear(), requestCompilation(), requestRelated()])
-                
-                
+            const [artistData, albumData, singleData, appearData, compilationData] =
+                await Promise.all([safe(requestArtist), safe(requestAlbum), safe(requestSingle), safe(requestAppear), safe(requestCompilation)])
+            if (artistData) {
                 const {name, followers, primary_color, images, uri} = artistData
-                setbannerInfo(bannerInfo => ({...bannerInfo, name, followers, primary_color, images}))
+                setbannerInfo(bannerInfo => ({...bannerInfo, name, followers: followers || {total: 0}, primary_color: primary_color || bannerInfo.primary_color, images: images || []}))
                 setUri(uri)
-
-                const tracks = tracksData.tracks.length > 5? tracksData.tracks.slice(0,5) : tracksData.tracks
-                const album = albumData.items
-                const single = singleData.items
-                const appear = appearData.items
-                const compilation = compilationData.items
-                const related = relatedData.artists
-                
-                setTracks((old) => [...old, ...tracks])
-                setAlbum((old) => [...old, ...album])
-                setSingle((old) => [...old, ...single])
-                setAppear((old) => [...old, ...appear])
-                setCompilation((old) => [...old, ...compilation])
-                setRelated(old => [...old, ...related])
-                setLoading(false)
-            }catch(error){ 
-                console.log(error)
-                setLoading(false)
-            }   
+                // "Popular" songs: Spotify removed the top-tracks endpoint, so use search for this artist
+                if (name) {
+                    const q = encodeURIComponent(`artist:"${name}"`)
+                    const searchUrl = `https://api.spotify.com/v1/search?q=${q}&type=track&limit=20&market=from_token`
+                    const res = token ? await spotifyGet(searchUrl, token) : await safe(makeAxiosRequest(searchUrl.replace('&market=from_token', ''))[1])
+                    const found = ((res && res.tracks && res.tracks.items) || [])
+                        .filter(t => (t.artists || []).some(a => a.id === id))
+                    const seen = new Set()
+                    const unique = found.filter(t => { const k = t.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true })
+                    setTracks(unique.slice(0, 5))
+                }
+            }
+            setAlbum(items(albumData))
+            setSingle(items(singleData))
+            setAppear(items(appearData))
+            setCompilation(items(compilationData))
+            setLoading(false)
         }
 
         if (id){
@@ -113,35 +100,23 @@ export default function ArtistPage() {
         }
         return () => {
             artistSource.cancel()
-            tracksSource.cancel()
             albumSource.cancel()
             singleSource.cancel()
             appearSource.cancel()
             compilationSource.cancel()
-            relatedSource.cancel()
             source.cancel()
         }
     // eslint-disable-next-line
     }, [id])
 
     const followArtist = () => {
-        if (loggedIn) {
-            const request = putWithToken(`https://api.spotify.com/v1/me/following?type=artist&ids=${id}`, token, source, {}, follow? 'DELETE':'PUT')
-            request()
-                .then(response => {
-                    if (response.status === 204){
-                        if (follow){
-                            setMessage(`Unsaved from your collection`)
-                        }else{
-                            setMessage(`Saved to your collection`)
-                        }
-                        setFollow(!follow)
-                    }else{
-                        setMessage(`ERROR: Something went wrong! Server response: ${response.status}`)
-                    }
-                })
-                .catch(error => setMessage(`ERROR: ${error}`))
-        }
+        if (!loggedIn) return
+        setSaved('artist', id, token, !follow)
+            .then(() => {
+                setMessage(follow ? 'Unfollowed' : 'Following')
+                setFollow(!follow)
+            })
+            .catch(() => setMessage("Couldn't update follow. Try again."))
     }
 
     const playContext = () => {
@@ -180,7 +155,7 @@ export default function ArtistPage() {
         loading ? 
             <Loading /> 
             : 
-            <div className='listPage' style={{display: tracks.length===0? 'none':'block'}}>
+            <div className='listPage' >
                 <PageBanner pageTitle='artist' bannerInfo={bannerInfo}/>
                 <div className="playListContent">
                     <div className="playListOverlay" style={{backgroundColor: `${bannerInfo.primary_color}`}}></div>

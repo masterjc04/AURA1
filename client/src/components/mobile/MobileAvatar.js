@@ -41,6 +41,7 @@ export default function MobileAvatar() {
                 </div>
                 <div className="sheetList">
                     {canInstall && <button className="sheetItem" onClick={() => { install(); setOpen(false) }}><span className="sheetIcon">⤓</span><span><b>Install AURA</b><small>Add AURA to your home screen</small></span></button>}
+                    <Link className="sheetItem" to="/stats" onClick={() => setOpen(false)}><span className="sheetIcon">▥</span><span><b>Your stats</b><small>Top songs and artists, any time</small></span></Link>
                     <a className="sheetItem" href="https://www.spotify.com/account/" target="_blank" rel="noopener noreferrer"><span className="sheetIcon">⚙</span><span><b>Account</b><small>Manage your Spotify account</small></span></a>
                     <button className="sheetItem" onClick={logout}><span className="sheetIcon">⎋</span><span><b>Log out</b></span></button>
                 </div>

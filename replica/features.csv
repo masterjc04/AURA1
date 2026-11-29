@@ -1,0 +1,23 @@
+feature,area,priority,original,clone,notes
+Home personal rows,home,must,yes,yes,
+Search songs/artists/albums/playlists,search,must,yes,yes,
+Genre browse tiles,search,should,yes,yes,categories endpoint removed; rebuild on search
+Library (playlists/albums/artists/podcasts),library,must,yes,yes,
+Liked Songs,library,must,yes,yes,
+Playlist page + play,playlist,must,yes,yes,
+Save/follow playlist,playlist,should,yes,yes,followers endpoint removed
+Album page + save,album,must,yes,yes,
+Artist page popular songs,artist,must,yes,yes,top-tracks removed
+Follow artist,artist,should,yes,yes,following endpoint removed
+New releases row,home,should,yes,yes,new-releases removed
+Create playlist,create,must,yes,yes,
+Full player + controls,player,must,yes,yes,
+Lock screen controls,player,should,yes,yes,
+Listening stats any time (4 weeks / 6 months / all time),stats,must,no,yes,AURA extra: Spotify only gives Wrapped yearly
+Save top songs as a playlist,stats,should,no,yes,AURA extra
+Sort any playlist (title / artist / album / length),playlist,must,partial,yes,AURA extra: users complain mobile sorting is missing; date-added sort not included
+Find in playlist,playlist,should,partial,yes,AURA extra
+Remove duplicate songs,playlist,should,no,yes,AURA extra
+Offline downloads,player,could,yes,skip,licensed: needs Spotify app
+Lyrics,player,could,yes,skip,licensed content
+Friends activity,social,could,yes,skip,endpoints removed

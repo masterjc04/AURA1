@@ -82,9 +82,8 @@ export default function MobileHome() {
                 spotifyGet(`${API}/me/top/artists?limit=20&time_range=short_term`, token),
                 spotifyGet(`${API}/me/albums?limit=20`, token),
                 spotifyGet(`${API}/me/shows?limit=20`, token),
-                spotifyGet(`${API}/browse/new-releases?limit=20`, token),
                 spotifyGet(`${API}/me/following?type=artist&limit=50`, token),
-            ]).then(([recent, playlists, artists, albums, shows, releases, following]) => {
+            ]).then(async ([recent, playlists, artists, albums, shows, following]) => {
                 if (!active) return
                 // Recently played, unique by album / playlist / artist context
                 const seen = new Set()
@@ -114,17 +113,26 @@ export default function MobileHome() {
                 albumItems.forEach(add)
                 const quick = [LIKED, ...pool].slice(0, 8)
 
-                // New release from an artist you follow (falls back to general new releases)
-                const followedIds = new Set(((following && following.artists && following.artists.items) || []).map(a => a.id))
-                const topIds = new Set(artistItems.map(a => a.id))
-                const allReleases = (releases && releases.albums && releases.albums.items) || []
-                const newRelease = allReleases.find(a => (a.artists || []).some(ar => followedIds.has(ar.id) || topIds.has(ar.id))) || allReleases[0] || null
+                // New releases from artists you follow or play most (Spotify retired its
+                // general new-releases feed, so AURA builds its own)
+                const followed = (following && following.artists && following.artists.items) || []
+                const releaseArtists = []
+                ;[...artistItems.slice(0, 6), ...followed].forEach(a => { if (a && !releaseArtists.find(x => x.id === a.id)) releaseArtists.push(a) })
+                const latest = await Promise.all(releaseArtists.slice(0, 10).map(a =>
+                    spotifyGet(`${API}/artists/${a.id}/albums?include_groups=album,single&limit=3`, token)))
+                if (!active) return
+                const allReleases = []
+                latest.forEach(d => ((d && d.items) || []).forEach(al => {
+                    if (al && !allReleases.find(x => x.id === al.id)) allReleases.push({ ...al, type: 'album' })
+                }))
+                allReleases.sort((a, b) => String(b.release_date || '').localeCompare(String(a.release_date || '')))
+                const newRelease = allReleases[0] || null
 
                 const rows = []
                 if (recentItems.length) rows.push({ name: 'Recently played', items: recentItems.slice(0, 12), kind: 'music' })
                 if (artistItems.length) rows.push({ name: 'Your top artists', items: artistItems, kind: 'music' })
                 if (playlistItems.length) rows.push({ name: 'Your playlists', items: playlistItems, kind: 'music' })
-                if (allReleases.length) rows.push({ name: 'New releases', items: allReleases, kind: 'music' })
+                if (allReleases.length) rows.push({ name: 'New from your artists', items: allReleases.slice(0, 15), kind: 'music' })
                 if (albumItems.length) rows.push({ name: 'Saved albums', items: albumItems, kind: 'music' })
                 if (showItems.length) rows.push({ name: 'Your podcasts', items: showItems, kind: 'podcasts' })
 
@@ -159,6 +167,16 @@ export default function MobileHome() {
                 <div className="quickGrid">
                     {quick.map(item => <QuickTile key={item.id} item={item} />)}
                 </div>
+            )}
+
+            {loggedIn && chip !== 'Podcasts' && (
+                <Link to="/stats" className="statsPromo">
+                    <span className="statsPromoIcon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 20V11M12 20V4M19 20v-6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none"/></svg>
+                    </span>
+                    <span><b>Your stats</b><small>Top songs and artists, any time</small></span>
+                    <span className="statsPromoGo">›</span>
+                </Link>
             )}
 
             {chip !== 'Podcasts' && <NewReleaseCard album={data.newRelease} />}

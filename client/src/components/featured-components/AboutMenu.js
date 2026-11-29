@@ -11,7 +11,7 @@ const AboutMenu = ({id, related, tracks, album, single, appear, compilation, pla
             <nav className="menuNav">
                 <ul className="menuNavList">
                     <AboutNavItem label='Overview' to={`/artist/${id}`}/>
-                    <AboutNavItem label='Related Artist' to={`/artist/${id}/related`}/>
+                    {related && related.length > 0 && <AboutNavItem label='Related Artist' to={`/artist/${id}/related`}/>}
                 </ul>
             </nav>
             
